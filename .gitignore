@@ -1,0 +1,47 @@
+# Rust
+target/
+Cargo.lock
+**/*.rs.bk
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+/var/log/
+
+# Config (local overrides)
+config.local.toml
+*.local.toml
+
+# Secrets
+*.key
+*.pem
+*.crt
+.env
+secrets/
+
+# Database
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.o
+*.so
+*.dylib
+
+# Docker
+.docker/
+
+# Temporary files
+tmp/
+temp/

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MURO - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 0.85em;
+            opacity: 0.7;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-container h2 {
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online { background-color: #4ade80; }
+        .status-warning { background-color: #fbbf24; }
+        .status-offline { background-color: #ef4444; }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .threat-low { color: #4ade80; }
+        .threat-medium { color: #fbbf24; }
+        .threat-high { color: #ef4444; }
+
+        .refresh-indicator {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .protection-status {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .protection-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ MURO</h1>
+            <p>Multi-layer Universal Reverse-proxy Overwatch</p>
+            <div class="protection-status">
+                <div class="protection-item">
+                    <span class="status-indicator status-online"></span>
+                    <span>WAF Active</span>
+                </div>
+                <div class="protection-item">
+                    <span class="status-indicator status-online"></span>
+                    <span>Rate Limiting</span>
+                </div>
+                <div class="protection-item">
+                    <span class="status-indicator status-online"></span>
+                    <span>ML Classification</span>
+                </div>
+                <div class="protection-item">
+                    <span class="status-indicator status-online"></span>
+                    <span>HTTP Cache</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Requests/sec</h3>
+                <div class="value" id="rps">0</div>
+                <div class="label">Current throughput</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Requests</h3>
+                <div class="value" id="total-requests">0</div>
+                <div class="label">Since start</div>
+            </div>
+            <div class="stat-card">
+                <h3>Blocked</h3>
+                <div class="value" id="blocked">0</div>
+                <div class="label" id="block-rate">0% block rate</div>
+            </div>
+            <div class="stat-card">
+                <h3>Cache Hit Rate</h3>
+                <div class="value" id="cache-hit-rate">0%</div>
+                <div class="label">Performance boost</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Connections</h3>
+                <div class="value" id="active-conn">0</div>
+                <div class="label">Current connections</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Latency</h3>
+                <div class="value" id="latency">0ms</div>
+                <div class="label">Response time</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h2>Traffic Overview</h2>
+                <canvas id="trafficChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h2>Block Types</h2>
+                <canvas id="blockChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Requests per Second (Real-time)</h2>
+            <canvas id="rpsChart"></canvas>
+        </div>
+
+        <div class="table-container">
+            <h2 style="margin-bottom: 20px;">Top Blocked IPs</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Country</th>
+                        <th>Requests</th>
+                        <th>Threat Level</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody id="blocked-ips">
+                    <tr>
+                        <td>192.168.1.100</td>
+                        <td>🇺🇸 US</td>
+                        <td>1,234</td>
+                        <td><span class="threat-high">HIGH</span></td>
+                        <td>SQL Injection</td>
+                    </tr>
+                    <tr>
+                        <td>10.0.0.50</td>
+                        <td>🇷🇺 RU</td>
+                        <td>856</td>
+                        <td><span class="threat-high">HIGH</span></td>
+                        <td>Rate Limit</td>
+                    </tr>
+                    <tr>
+                        <td>172.16.0.23</td>
+                        <td>🇨🇳 CN</td>
+                        <td>645</td>
+                        <td><span class="threat-medium">MEDIUM</span></td>
+                        <td>Bot Detection</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="refresh-indicator" id="refresh-status">
+            Last updated: <span id="last-update">Never</span>
+        </div>
+    </div>
+
+    <script>
+        // Chart configurations
+        const chartConfig = {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    labels: { color: '#fff' }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { color: '#fff' },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                },
+                x: {
+                    ticks: { color: '#fff' },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                }
+            }
+        };
+
+        // Traffic Chart
+        const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+        const trafficChart = new Chart(trafficCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Allowed', 'Blocked'],
+                datasets: [{
+                    data: [75, 25],
+                    backgroundColor: ['#4ade80', '#ef4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: { color: '#fff', font: { size: 14 } }
+                    }
+                }
+            }
+        });
+
+        // Block Types Chart
+        const blockCtx = document.getElementById('blockChart').getContext('2d');
+        const blockChart = new Chart(blockCtx, {
+            type: 'bar',
+            data: {
+                labels: ['WAF', 'Rate Limit', 'ML Classifier'],
+                datasets: [{
+                    label: 'Blocks',
+                    data: [120, 89, 45],
+                    backgroundColor: ['#f59e0b', '#ef4444', '#8b5cf6'],
+                    borderWidth: 0
+                }]
+            },
+            options: chartConfig
+        });
+
+        // RPS Chart
+        const rpsCtx = document.getElementById('rpsChart').getContext('2d');
+        const rpsData = {
+            labels: [],
+            datasets: [{
+                label: 'Requests/sec',
+                data: [],
+                borderColor: '#4ade80',
+                backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        };
+        const rpsChart = new Chart(rpsCtx, {
+            type: 'line',
+            data: rpsData,
+            options: {
+                ...chartConfig,
+                scales: {
+                    ...chartConfig.scales,
+                    x: {
+                        ...chartConfig.scales.x,
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Simulate real-time data updates
+        let totalRequests = 0;
+        let blockedRequests = 0;
+        let cacheHits = 0;
+        let cacheMisses = 0;
+
+        function updateDashboard() {
+            // Simulate random data
+            const rps = Math.floor(Math.random() * 1000) + 500;
+            totalRequests += rps;
+            const newBlocked = Math.floor(Math.random() * 50);
+            blockedRequests += newBlocked;
+
+            // Update stats
+            document.getElementById('rps').textContent = rps.toLocaleString();
+            document.getElementById('total-requests').textContent = totalRequests.toLocaleString();
+            document.getElementById('blocked').textContent = blockedRequests.toLocaleString();
+
+            const blockRate = ((blockedRequests / totalRequests) * 100).toFixed(1);
+            document.getElementById('block-rate').textContent = `${blockRate}% block rate`;
+
+            cacheHits += Math.floor(Math.random() * 200);
+            cacheMisses += Math.floor(Math.random() * 100);
+            const hitRate = ((cacheHits / (cacheHits + cacheMisses)) * 100).toFixed(1);
+            document.getElementById('cache-hit-rate').textContent = `${hitRate}%`;
+
+            document.getElementById('active-conn').textContent = Math.floor(Math.random() * 500);
+            document.getElementById('latency').textContent = `${(Math.random() * 10 + 1).toFixed(1)}ms`;
+
+            // Update RPS chart
+            const now = new Date().toLocaleTimeString();
+            rpsData.labels.push(now);
+            rpsData.datasets[0].data.push(rps);
+
+            if (rpsData.labels.length > 30) {
+                rpsData.labels.shift();
+                rpsData.datasets[0].data.shift();
+            }
+            rpsChart.update('none');
+
+            // Update traffic chart
+            trafficChart.data.datasets[0].data = [
+                totalRequests - blockedRequests,
+                blockedRequests
+            ];
+            trafficChart.update('none');
+
+            // Update last update time
+            document.getElementById('last-update').textContent = new Date().toLocaleString();
+        }
+
+        // Update every 2 seconds
+        setInterval(updateDashboard, 2000);
+        updateDashboard();
+
+        // In production, connect to WebSocket for real-time updates
+        // const ws = new WebSocket('ws://localhost:8080/ws');
+        // ws.onmessage = (event) => {
+        //     const data = JSON.parse(event.data);
+        //     // Update dashboard with real data
+        // };
+    </script>
+</body>
+</html>

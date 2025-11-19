@@ -1,0 +1,108 @@
+# MURO Configuration File
+# Multi-layer Universal Reverse-proxy Overwatch
+
+[server]
+# Listen address and port
+listen = "0.0.0.0:8080"
+
+# TLS Configuration (optional)
+tls_enabled = false
+# tls_cert = "/etc/muro/certs/server.crt"
+# tls_key = "/etc/muro/certs/server.key"
+
+# Worker threads (0 = number of CPU cores)
+worker_threads = 0
+
+# Maximum concurrent connections
+max_connections = 100000
+
+# Connection timeout in seconds
+connection_timeout = 30
+
+# Keep-alive timeout in seconds
+keepalive_timeout = 60
+
+# Backend Servers Configuration
+[[backends]]
+name = "backend-1"
+address = "backend1"
+port = 80
+weight = 1
+max_connections = 1000
+health_check_interval = 10
+health_check_path = "/"
+health_check_timeout = 5
+
+[[backends]]
+name = "backend-2"
+address = "backend2"
+port = 80
+weight = 1
+max_connections = 1000
+health_check_interval = 10
+health_check_path = "/"
+health_check_timeout = 5
+
+[security]
+# Enable/disable security features
+waf_enabled = true
+rate_limiting_enabled = true
+ml_enabled = true
+
+# Redis URL for rate limiting
+redis_url = "redis://redis:6379"
+
+# Rate limiting configuration
+rate_limit_requests_per_minute = 60
+rate_limit_burst = 10
+block_duration_seconds = 300
+
+# Threat score threshold (0-100, higher = stricter)
+threat_score_threshold = 70
+
+# Challenge system (captcha, JS challenges)
+challenge_enabled = false
+
+# IP Whitelisting (bypasses all checks)
+whitelist_ips = [
+    # "10.0.0.1",
+    # "192.168.1.0/24",
+]
+
+# IP Blacklisting (immediate block)
+blacklist_ips = [
+    # "1.2.3.4",
+]
+
+[cache]
+# Enable HTTP caching
+enabled = true
+
+# Maximum cache size in MB
+max_size_mb = 1024
+
+# Default TTL in seconds
+default_ttl_seconds = 300
+
+# Enable compression for cached content
+compression_enabled = true
+
+# Minimum size for compression (bytes)
+compression_min_size = 1024
+
+[logging]
+# Log level: trace, debug, info, warn, error
+level = "info"
+
+# Log format: Json, Pretty
+format = "Json"
+
+# Output: stdout, stderr, or file path
+output = "stdout"
+
+[metrics]
+# Enable Prometheus metrics
+enabled = true
+
+# Metrics endpoint listen address
+listen = "0.0.0.0:9090"

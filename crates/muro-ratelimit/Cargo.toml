@@ -1,0 +1,17 @@
+[package]
+name = "muro-ratelimit"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+muro-common = { path = "../muro-common" }
+
+tokio.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+ahash.workspace = true
+dashmap.workspace = true

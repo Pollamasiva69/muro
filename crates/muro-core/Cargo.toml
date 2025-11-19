@@ -1,0 +1,78 @@
+[package]
+name = "muro-core"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "muro"
+path = "src/main.rs"
+
+[dependencies]
+muro-common = { path = "../muro-common" }
+muro-waf = { path = "../muro-waf" }
+muro-ratelimit = { path = "../muro-ratelimit" }
+muro-ml = { path = "../muro-ml" }
+muro-cache = { path = "../muro-cache" }
+
+# Async runtime
+tokio.workspace = true
+tokio-util.workspace = true
+
+# HTTP
+hyper.workspace = true
+hyper-util.workspace = true
+http.workspace = true
+http-body.workspace = true
+http-body-util.workspace = true
+bytes.workspace = true
+
+# TLS
+tokio-rustls.workspace = true
+rustls.workspace = true
+rustls-pemfile.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+# Database
+sqlx.workspace = true
+
+# Logging
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# Error handling
+anyhow.workspace = true
+thiserror.workspace = true
+
+# Performance
+ahash.workspace = true
+dashmap.workspace = true
+
+# Time
+time.workspace = true
+chrono.workspace = true
+
+# Metrics
+prometheus.workspace = true
+
+# Configuration
+config.workspace = true
+
+# CLI
+clap.workspace = true
+
+# UUID
+uuid.workspace = true
+
+# IP handling
+ipnetwork.workspace = true
+
+# Async channels
+flume.workspace = true
+
+# Compression
+brotli.workspace = true
+flate2.workspace = true

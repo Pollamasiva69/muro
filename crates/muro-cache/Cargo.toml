@@ -1,0 +1,19 @@
+[package]
+name = "muro-cache"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+muro-common = { path = "../muro-common" }
+
+tokio.workspace = true
+bytes.workspace = true
+http.workspace = true
+dashmap.workspace = true
+ahash.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+brotli.workspace = true
+flate2.workspace = true
+xxhash-rust.workspace = true

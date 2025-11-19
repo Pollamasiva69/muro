@@ -1,0 +1,43 @@
+[Unit]
+Description=MURO - Multi-layer Universal Reverse-proxy Overwatch
+Documentation=https://github.com/yourusername/muro
+After=network.target redis.service postgresql.service
+Wants=redis.service postgresql.service
+
+[Service]
+Type=simple
+User=muro
+Group=muro
+
+# Main process
+ExecStart=/usr/local/bin/muro --config /etc/muro/config.toml
+
+# Restart policy
+Restart=on-failure
+RestartSec=5s
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/muro
+
+# Resource limits
+LimitNOFILE=1048576
+LimitNPROC=512
+
+# Environment
+Environment="RUST_LOG=info"
+Environment="RUST_BACKTRACE=1"
+
+# Working directory
+WorkingDirectory=/opt/muro
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=muro
+
+[Install]
+WantedBy=multi-user.target
